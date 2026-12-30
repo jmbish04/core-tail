@@ -6,18 +6,14 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { GlobalToaster } from "@/components/GlobalToaster";
 
-import { getWorkerApiKey } from "../../backend/utils/secrets";
-
 const { title, description, ogImage } = Astro.props;
-const env = Astro.locals?.runtime?.env || ({} as any);
-const resolvedApiKey = await getWorkerApiKey(env) || "";
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
     <HeadSEO title={title} description={description} ogImage={ogImage} />
-    <script is:inline define:vars={{ apiKey: resolvedApiKey }}>
+    <script is:inline>
       (() => {
         try {
           const stored = localStorage.getItem("theme");
@@ -27,30 +23,6 @@ const resolvedApiKey = await getWorkerApiKey(env) || "";
           const dark = stored ? stored === "dark" : prefersDark;
           document.documentElement.classList.toggle("dark", dark);
         } catch (e) {}
-
-        if (apiKey) {
-          window.WORKER_API_KEY = apiKey;
-          var originalFetch = window.fetch;
-          window.fetch = function(url, options) {
-            if (typeof url === 'string' && url.startsWith('/api/')) {
-              options = options || {};
-              if (!options.headers) {
-                options.headers = {};
-              }
-              var authValue = 'Bearer ' + window.WORKER_API_KEY;
-              if (options.headers instanceof Headers) {
-                if (!options.headers.has('Authorization')) {
-                  options.headers.set('Authorization', authValue);
-                }
-              } else {
-                if (!options.headers['Authorization'] && !options.headers['authorization']) {
-                  options.headers['Authorization'] = authValue;
-                }
-              }
-            }
-            return originalFetch.call(this, url, options);
-          };
-        }
       })();
     </script>
   </head>

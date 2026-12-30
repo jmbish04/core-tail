@@ -42,6 +42,7 @@ app.use("/api/logs/*", authMiddleware);
 app.route("/api/logs", logsRouter);
 app.use("/api/analysis/*", authMiddleware);
 app.route("/api/analysis", analysisRouter);
+app.use("/api/stream/*", authMiddleware);
 app.route("/api/stream", streamRouter);
 
 app.route("/", openapiApp);

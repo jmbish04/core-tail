@@ -17,6 +17,7 @@
     "build": "astro build",
     "preview": "wrangler dev",
     "start": "astro dev",
+    "test": "node --test test/*.test.ts",
     "fmt": "oxfmt",
     "lint": "oxlint",
     "check": "oxlint && oxfmt",
