@@ -1,24 +1,8 @@
 import { createMiddleware } from "hono/factory";
 
-import type { Bindings, Variables } from "../index";
+import { isAuthorized } from "../../auth.ts";
 
-export const authMiddleware = createMiddleware<{ Bindings: Bindings; Variables: Variables }>(
-  async (c, next) => {
-    const authHeader = c.req.header("Authorization");
-
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
-      return c.json({ error: "Unauthorized" }, 401);
-    }
-
-    const token = authHeader.split(" ")[1];
-
-    // For the admin dashboard, we just use the WEBHOOK_SECRET as a simple password
-    if (c.env.WEBHOOK_SECRET && token === c.env.WEBHOOK_SECRET) {
-      // Treat as admin
-      c.set("userId", 1); // Mock user ID for admin
-      return next();
-    }
-
-    return c.json({ error: "Unauthorized" }, 401);
-  },
-);
+export const authMiddleware = createMiddleware<{ Bindings: Env }>(async (c, next) => {
+  if (await isAuthorized(c.env, c.req.raw)) return next();
+  return c.json({ error: "Unauthorized" }, 401);
+});
