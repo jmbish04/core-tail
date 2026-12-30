@@ -70,9 +70,11 @@ test("the API accepts the Bearer key or a session, also on an encoded path", asy
   const app = new Hono<{ Bindings: Env }>();
   app.use("/api/stream/*", authMiddleware);
   app.get("/api/stream/logs", (c) => c.text("logs"));
+  app.get("/api/stream", (c) => c.text("root"));
   const status = async (path: string, headers = {}) => (await app.request(at + path, { headers }, env)).status;
   assert.equal(await status("/api/stream/logs"), 401);
   assert.equal(await status("/api/%73tream/logs"), 401);
+  assert.equal(await status("/api/stream"), 401);
   assert.equal(await status("/api/stream/logs", { authorization: "Bearer nope" }), 401);
   assert.equal(await status("/api/stream/logs", { authorization: `Bearer ${KEY}` }), 200);
   assert.equal(await status("/api/stream/logs", { cookie: await cookieFor() }), 200);
